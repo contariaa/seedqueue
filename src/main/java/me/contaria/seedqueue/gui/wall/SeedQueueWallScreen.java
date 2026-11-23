@@ -172,7 +172,7 @@ public class SeedQueueWallScreen extends Screen {
         SeedQueueProfiler.swap("render_preparing");
         for (Layout.Group group : this.layout.preparing) {
             int offset = i;
-            for (; i < group.size(); i++) {
+            for (; i < offset + group.size(); i++) {
                 this.renderInstance(i < this.preparingPreviews.size() ? this.preparingPreviews.get(i) : null, group, i - offset, matrices);
             }
         }
