@@ -47,6 +47,7 @@
     "server.parity.EntityMixin",
     "server.synchronization.BiomeMixin",
     "server.synchronization.DirectionTransformationMixin",
+    "server.synchronization.RavineCarverMixin",
     "server.synchronization.ScheduledTickMixin",
     "server.synchronization.WeightedBlockStateProviderMixin"
   ],
