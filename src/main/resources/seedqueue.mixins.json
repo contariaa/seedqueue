@@ -52,6 +52,7 @@
     "server.parity.EntityMixin",
     "server.synchronization.BiomeMixin",
     "server.synchronization.ChunkGeneratorMixin",
+    "server.synchronization.RavineCarverMixin",
     "server.synchronization.ScheduledTickMixin",
     "server.synchronization.StrongholdFeatureMixin",
     "server.synchronization.StrongholdFeatureStartMixin",
