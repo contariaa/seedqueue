@@ -6,7 +6,6 @@ import me.contaria.seedqueue.SeedQueueEntry;
 import me.contaria.seedqueue.compat.SeedQueuePreviewFrameBuffer;
 import me.contaria.seedqueue.compat.SeedQueuePreviewProperties;
 import me.contaria.seedqueue.customization.LockTexture;
-import me.contaria.seedqueue.interfaces.SQWorldGenerationProgressTracker;
 import me.contaria.seedqueue.mixin.accessor.WorldRendererAccessor;
 import me.voidxwalker.autoreset.Atum;
 import me.voidxwalker.autoreset.interfaces.ISeedStringHolder;
@@ -117,7 +116,7 @@ public class SeedQueuePreview extends DrawableHelper {
 
         if (!this.seedQueueEntry.isReady()) {
             this.renderLoading(matrices);
-        } else if ((SeedQueue.config.chunkMapFreezing != -1 && !this.seedQueueEntry.isLocked()) || this.isOnlyDrawingChunkmap()) {
+        } else if (this.isOnlyDrawingChunkmap()) {
             this.renderChunkmap(matrices);
         }
         this.wall.resetOrtho();
@@ -158,8 +157,7 @@ public class SeedQueuePreview extends DrawableHelper {
     }
 
     private void renderChunkmap(MatrixStack matrices) {
-        WorldGenerationProgressTracker tracker = this.seedQueueEntry.isLocked() ? this.tracker : ((SQWorldGenerationProgressTracker) this.tracker).seedQueue$getFrozenCopy().orElse(this.tracker);
-        LevelLoadingScreen.drawChunkMap(matrices, tracker, 45, this.height - 75 + 30, 2, 0);
+        LevelLoadingScreen.drawChunkMap(matrices, this.tracker, 45, this.height - 75 + 30, 2, 0);
     }
 
     public void build() {

@@ -126,10 +126,6 @@ public class SeedQueueConfig implements SpeedrunConfig {
     @Config.Numbers.TextField
     public int benchmarkResets = 1000;
 
-    @Config.Category("misc")
-    @Config.Numbers.Whole.Bounds(min = -1, max = 500, enforce = Config.Numbers.EnforceBounds.MIN_ONLY)
-    public long chunkMapFreezing = -1;
-
     @Config.Category("troubleshooting")
     public boolean checkMinMemory = true;
 
