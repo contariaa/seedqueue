@@ -60,6 +60,7 @@
     "server.synchronization.TypeFilterableListMixin",
     "server.synchronization.biome.IntArrayCacheMixin",
     "server.synchronization.biome.MesaBiomeMixin",
+    "server.synchronization.biome.feature.BigTreeFeatureMixin",
     "server.synchronization.biome.decorator.BiomeDecoratorMixin",
     "server.synchronization.biome.decorator.EndBiomeDecoratorMixin",
     "server.synchronization.biome.feature.BiomeMixin",
