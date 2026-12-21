@@ -113,12 +113,16 @@ public abstract class MinecraftServerMixin implements SQMinecraftServer {
     )
     private void useGlobalStateInstance(Operation<Void> original) {
         try {
-            this.globalStateInstance = SeedQueue.pollGlobalStateInstance();
+            synchronized (this) {
+                this.globalStateInstance = SeedQueue.pollGlobalStateInstance();
+            }
             original.call();
         } finally {
-            if (this.globalStateInstance != null) {
-                this.globalStateInstance.release();
-                this.globalStateInstance = null;
+            synchronized (this) {
+                if (this.globalStateInstance != null) {
+                    this.globalStateInstance.release();
+                    this.globalStateInstance = null;
+                }
             }
         }
     }
@@ -230,7 +234,9 @@ public abstract class MinecraftServerMixin implements SQMinecraftServer {
 
     @Override
     public synchronized void seedQueue$loadGlobalState() {
-        this.globalStateInstance.load();
-        this.globalStateInstance = null;
+        if (this.globalStateInstance != null) {
+            this.globalStateInstance.load();
+            this.globalStateInstance = null;
+        }
     }
 }
