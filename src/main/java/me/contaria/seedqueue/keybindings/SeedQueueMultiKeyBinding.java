@@ -47,7 +47,7 @@ public class SeedQueueMultiKeyBinding {
     }
 
     private boolean matchesPrimary(int code) {
-        return this.primaryKey == code;
+        return this.primaryKey != 0 && this.primaryKey == code;
     }
 
     private boolean areSecondaryKeysDown() {
