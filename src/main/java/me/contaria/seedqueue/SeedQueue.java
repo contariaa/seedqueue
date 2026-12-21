@@ -5,7 +5,9 @@ import me.contaria.seedqueue.compat.SeedQueuePreviewFrameBuffer;
 import me.contaria.seedqueue.debug.SeedQueueSystemInfo;
 import me.contaria.seedqueue.debug.SeedQueueWatchdog;
 import me.contaria.seedqueue.gui.wall.SeedQueueWallScreen;
+import me.contaria.seedqueue.interfaces.SQMinecraftServer;
 import me.contaria.seedqueue.mixin.accessor.MinecraftServerAccessor;
+import me.contaria.seedqueue.synchronization.GlobalStateInstance;
 import me.voidxwalker.autoreset.AttemptTracker;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -36,6 +38,8 @@ public class SeedQueue implements ClientModInitializer {
     private static SeedQueueThread thread;
 
     public static SeedQueueEntry currentEntry;
+
+    private static Queue<GlobalStateInstance> unusedGlobalStateInstances;
 
     @Override
     public void onInitializeClient() {
@@ -263,6 +267,11 @@ public class SeedQueue implements ClientModInitializer {
             SeedQueue.config.simulatedWindowSize.init();
             SeedQueueSystemInfo.logConfigSettings();
 
+            unusedGlobalStateInstances = new LinkedBlockingQueue<>();
+            for (int i = 0; i < SeedQueue.config.maxCapacity; i++) {
+                unusedGlobalStateInstances.add(new GlobalStateInstance(unusedGlobalStateInstances));
+            }
+
             LOGGER.info("Starting SeedQueue...");
             thread = new SeedQueueThread();
             thread.start();
@@ -292,6 +301,12 @@ public class SeedQueue implements ClientModInitializer {
 
         LOGGER.info("Stopping SeedQueue...");
 
+        MinecraftServer server = MinecraftClient.getInstance().getServer();
+        if (server != null) {
+            LOGGER.info("Loading global state of current world...");
+            ((SQMinecraftServer) server).seedQueue$loadGlobalState();
+        }
+
         thread.stopQueue();
         thread.ping();
         try {
@@ -300,6 +315,8 @@ public class SeedQueue implements ClientModInitializer {
             throw new RuntimeException("Failed to stop SeedQueue Thread!", e);
         }
         thread = null;
+
+        unusedGlobalStateInstances = null;
 
         SeedQueueWatchdog.stop();
 
@@ -396,5 +413,16 @@ public class SeedQueue implements ClientModInitializer {
                 "C: " + SeedQueue.config.maxConcurrently + (SeedQueue.config.shouldUseWall() ? " | " + SeedQueue.config.maxConcurrently_onWall : "")
         ));
         return debugText;
+    }
+
+    public static GlobalStateInstance pollGlobalStateInstance() {
+        Queue<GlobalStateInstance> pool = unusedGlobalStateInstances;
+        if (pool != null) {
+            if (pool.isEmpty()) {
+                return new GlobalStateInstance(pool);
+            }
+            return pool.poll();
+        }
+        return null;
     }
 }

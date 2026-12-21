@@ -60,9 +60,9 @@
     "server.synchronization.TypeFilterableListMixin",
     "server.synchronization.biome.IntArrayCacheMixin",
     "server.synchronization.biome.MesaBiomeMixin",
-    "server.synchronization.biome.feature.BigTreeFeatureMixin",
     "server.synchronization.biome.decorator.BiomeDecoratorMixin",
     "server.synchronization.biome.decorator.EndBiomeDecoratorMixin",
+    "server.synchronization.biome.feature.BigTreeFeatureMixin",
     "server.synchronization.biome.feature.BiomeMixin",
     "server.synchronization.biome.feature.FlowerPatchFeatureMixin",
     "server.synchronization.biome.feature.JungleBiomeMixin",
@@ -96,5 +96,9 @@
     "server.synchronization.structure.StrongholdPiecesMixin",
     "server.synchronization.structure.StrongholdPiecesMixin$SpiralStaircaseMixin"
   ],
-  "plugin": "me.contaria.speedrunapi.mixin_plugin.SpeedrunMixinConfigPlugin"
+  "plugin": "me.contaria.speedrunapi.mixin_plugin.SpeedrunMixinConfigPlugin",
+  "mixins": [
+    "accessor.BigTreeFeatureAccessor",
+    "accessor.MesaBiomeAccessor"
+  ]
 }

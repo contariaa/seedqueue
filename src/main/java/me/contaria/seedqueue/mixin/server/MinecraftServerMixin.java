@@ -2,13 +2,17 @@ package me.contaria.seedqueue.mixin.server;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.contaria.seedqueue.SeedQueue;
 import me.contaria.seedqueue.SeedQueueEntry;
 import me.contaria.seedqueue.interfaces.SQMinecraftServer;
+import me.contaria.seedqueue.synchronization.GlobalStateInstance;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
+import net.minecraft.world.biome.MesaBiome;
+import net.minecraft.world.gen.feature.BigTreeFeature;
 import org.apache.logging.log4j.Logger;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,6 +34,9 @@ public abstract class MinecraftServerMixin implements SQMinecraftServer {
     private volatile boolean pauseScheduled;
     @Unique
     private volatile boolean paused;
+
+    @Unique
+    private GlobalStateInstance globalStateInstance;
 
     @Shadow
     public abstract boolean isOnThread();
@@ -99,6 +106,21 @@ public abstract class MinecraftServerMixin implements SQMinecraftServer {
         SeedQueue.LOGGER.info("Finished loading \"{}\".", this.levelName);
         this.seedQueue$tryPausingServer();
         this.seedQueueEntry = null;
+    }
+
+    @WrapMethod(
+            method = "run"
+    )
+    private void useGlobalStateInstance(Operation<Void> original) {
+        try {
+            this.globalStateInstance = SeedQueue.pollGlobalStateInstance();
+            original.call();
+        } finally {
+            if (this.globalStateInstance != null) {
+                this.globalStateInstance.release();
+                this.globalStateInstance = null;
+            }
+        }
     }
 
     @Override
@@ -172,5 +194,43 @@ public abstract class MinecraftServerMixin implements SQMinecraftServer {
             this.notify();
             this.paused = false;
         }
+    }
+
+    @Override
+    public synchronized int seedQueue$getBigTreeFeatureMaxHeightOrElse(BigTreeFeature feature, int orElse) {
+        if (this.globalStateInstance != null) {
+            return this.globalStateInstance.getBigTreeFeatureMaxHeight(feature);
+        }
+        return orElse;
+    }
+
+    @Override
+    public synchronized void seedQueue$setBigTreeFeatureMaxHeight(BigTreeFeature feature, int maxHeight) {
+        if (this.globalStateInstance != null) {
+            this.globalStateInstance.setBigTreeFeatureMaxHeight(feature, maxHeight);
+        }
+    }
+
+    @Override
+    public synchronized long seedQueue$getMesaBiomeSeedOrElse(MesaBiome biome, long orElse) {
+        if (this.globalStateInstance != null) {
+            return this.globalStateInstance.getMesaBiomeSeed(biome);
+        }
+        return orElse;
+    }
+
+    @Override
+    public synchronized boolean seedQueue$setMesaBiomeSeed(MesaBiome biome, long seed) {
+        if (this.globalStateInstance != null) {
+            this.globalStateInstance.setMesaBiomeSeed(biome, seed);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public synchronized void seedQueue$loadGlobalState() {
+        this.globalStateInstance.load();
+        this.globalStateInstance = null;
     }
 }
