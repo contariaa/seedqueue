@@ -23,22 +23,19 @@ public class SeedQueueSettingsCache extends StandardSettingsCache {
     // does not include perspective since it is special cased
     // see SeedQueuePreviewProperties#getPerspective
     private static final Set<String> PREVIEW_SETTINGS = new HashSet<>(Arrays.asList(
-            "biomeBlendRadius",
+            "fov",
             "fancyGraphics",
             "renderDistance",
             "ao",
             "guiScale",
-            "attackIndicator",
             "gamma",
             "renderClouds",
             "particles",
             "mipmapLevels",
+            "allowBlockAlternatives",
+            "useVbo",
             "entityShadows",
-            "entityDistanceScaling",
-            "textBackgroundOpacity",
-            "backgroundForChatOnly",
             "hitboxes",
-            "chunkborders",
             "f1"
     ));
 
