@@ -137,10 +137,6 @@ public class SeedQueuePreview extends DrawableHelper {
 
     private void redrawPreview(MatrixStack matrices, SeedQueuePreviewFrameBuffer frameBuffer) {
         frameBuffer.beginWrite();
-        // related to WorldRendererMixin#doNotClearOnWallScreen
-        // the suppressed call usually renders a light blue overlay over the entire screen,
-        // instead we draw it onto the preview ourselves
-        DrawableHelper.fill(matrices, 0, 0, this.width, this.height, -5323025);
         this.run(properties -> properties.render(matrices, 0, 0, 0.0f, this.buttons, this.width, this.height, this.showMenu));
         frameBuffer.endWrite();
 

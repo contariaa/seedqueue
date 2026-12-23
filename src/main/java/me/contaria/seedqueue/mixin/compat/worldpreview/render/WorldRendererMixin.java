@@ -34,17 +34,6 @@ public abstract class WorldRendererMixin implements SQWorldRenderer {
     @Shadow
     protected abstract void updateChunks(long limitTime);
 
-    @WrapWithCondition(
-            method = "render",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcom/mojang/blaze3d/systems/RenderSystem;clear(IZ)V"
-            )
-    )
-    private boolean doNotClearOnWallScreen(int mask, boolean getError, MatrixStack matrices) {
-        return !SeedQueue.isOnWall();
-    }
-
     @Override
     public void seedQueue$buildChunks(MatrixStack matrices, Camera camera, Matrix4f projectionMatrix) {
         Profiler profiler = this.client.getProfiler();
