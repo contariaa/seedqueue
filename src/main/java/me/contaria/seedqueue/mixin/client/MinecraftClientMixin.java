@@ -36,6 +36,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.UserCache;
 import net.minecraft.util.registry.RegistryTracker;
+import net.minecraft.util.thread.TaskExecutor;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.level.storage.LevelStorage;
 import org.apache.logging.log4j.Logger;
@@ -487,7 +488,8 @@ public abstract class MinecraftClientMixin {
     )
     private Executor useSeedQueueExecutorForCreatingResourcesInQueue2(Executor executor) {
         if (SeedQueue.inQueue()) {
-            return SeedQueueExecutorWrapper.SEEDQUEUE_EXECUTOR;
+            // ResourceReloader expects the apply executor to run tasks sequentially (e.g. modifying its non-thread-safe HashSet of waitingListeners)
+            return TaskExecutor.create(SeedQueueExecutorWrapper.SEEDQUEUE_EXECUTOR, "SeedQueue Resource Reload")::send;
         }
         return executor;
     }
